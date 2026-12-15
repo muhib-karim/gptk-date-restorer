@@ -1,0 +1,21 @@
+{
+  "name": "gptk-date-restorer",
+  "version": "2.0.0",
+  "description": "Companion userscript and Rust/WASM batch date matcher for Google Photos Toolkit date restoration",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/muhib-karim/gptk-date-restorer.git"
+  },
+  "scripts": {
+    "check": "node --check gptk_date_restorer.user.js && node --check src/date-matcher.mjs && node --check tests/date-restorer.test.mjs && node --check benchmarks/bench_rust_accel.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "build:wasm": "cd rust/date-matcher-wasm && wasm-pack build --release --target nodejs --out-dir pkg-node && wasm-pack build --release --target web --out-dir pkg-web",
+    "bench:rust": "node benchmarks/bench_rust_accel.mjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

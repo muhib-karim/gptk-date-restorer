@@ -1,0 +1,36 @@
+{
+  "nodeVersion": "v22.23.5",
+  "platform": "linux-x64",
+  "workloads": {
+    "parseFilenames": 100000,
+    "matchPairs": 50000,
+    "normalizeRows": 100000
+  },
+  "benchmarks": {
+    "filenameDateParse100k": {
+      "beforeRegexDateUtcMs": 102.16,
+      "afterPureJsMs": 52.98,
+      "afterRustWasmMs": 41.53,
+      "speedupPureJsVsBefore": 1.93,
+      "speedupRustWasmVsBefore": 2.46,
+      "speedupRustWasmVsPureJs": 1.28
+    },
+    "batchMatch50kBy50k": {
+      "beforeLinearScanEstMs": 11165.48,
+      "beforeLinear250SampleMs": 55.83,
+      "afterPureJsIndexMs": 108.5,
+      "afterRustWasmIndexMs": 72.09,
+      "speedupPureJsVsBefore": 102.9,
+      "speedupRustWasmVsBefore": 154.9,
+      "speedupRustWasmVsPureJs": 1.51
+    },
+    "normalizeTsTzE7_100k": {
+      "beforeDateObjectsMs": 18.55,
+      "afterPureJsTypedMs": 4.98,
+      "afterRustWasmMs": 3.99,
+      "speedupPureJsVsBefore": 3.72,
+      "speedupRustWasmVsBefore": 4.65,
+      "speedupRustWasmVsPureJs": 1.25
+    }
+  }
+}

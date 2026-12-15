@@ -1,0 +1,22 @@
+[package]
+name = "date-matcher-wasm"
+version = "2.0.0"
+edition = "2021"
+license = "MIT"
+description = "High-throughput Rust/WASM batch filename date parser, O(1) index matcher, and UTC/E7 normalizer for gptk-date-restorer"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+wasm-bindgen = "0.2"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = "symbols"
+panic = "abort"
+
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = ["-O3", "--enable-bulk-memory", "--enable-nontrapping-float-to-int", "--enable-sign-ext", "--enable-mutable-globals"]
