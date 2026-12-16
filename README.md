@@ -1,6 +1,7 @@
 # gptk-date-restorer
 
 <p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/muhib-karim/gptk-date-restorer?style=for-the-badge&color=A78BFA&label=License" alt="License"></a>
   <a href="https://github.com/muhib-karim/gptk-date-restorer/stargazers"><img src="https://img.shields.io/github/stars/muhib-karim/gptk-date-restorer?style=for-the-badge&color=FBBF24&label=Stars" alt="GitHub Stars"></a>
   <a href="https://github.com/muhib-karim/gptk-date-restorer/network/members"><img src="https://img.shields.io/github/forks/muhib-karim/gptk-date-restorer?style=for-the-badge&color=38BDF8&label=Forks" alt="GitHub Forks"></a>
   <a href="https://buymeacoffee.com/muhib.karim"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=071222&labelColor=0B192E" alt="Buy Me a Coffee"></a>
