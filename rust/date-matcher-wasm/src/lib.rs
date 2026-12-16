@@ -202,7 +202,10 @@ pub fn normalize_e7_coords(lat_e7: &[i32], lon_e7: &[i32]) -> Vec<f64> {
     for i in 0..n {
         let la = lat_e7[i];
         let lo = lon_e7[i];
-        if (la == 0 && lo == 0) || !(-900_000_000..=900_000_000).contains(&la) || !(-1_800_000_000..=1_800_000_000).contains(&lo) {
+        if (la == 0 && lo == 0)
+            || !(-900_000_000..=900_000_000).contains(&la)
+            || !(-1_800_000_000..=1_800_000_000).contains(&lo)
+        {
             out.push(f64::NAN);
             out.push(f64::NAN);
         } else {
@@ -343,7 +346,8 @@ pub fn parse_filename_date_one(filename: &str) -> (f64, u8) {
             let hh = parse_digits(&b[k + 8..k + 10]).unwrap();
             let mm = parse_digits(&b[k + 10..k + 12]).unwrap();
             let ss = parse_digits(&b[k + 12..k + 14]).unwrap();
-            if (1970..=2100).contains(&year) && validate_gregorian_date(year, month, day, hh, mm, ss)
+            if (1970..=2100).contains(&year)
+                && validate_gregorian_date(year, month, day, hh, mm, ss)
             {
                 return (civil_to_unix_sec(year, month, day, hh, mm, ss) as f64, 2);
             }
@@ -431,7 +435,10 @@ pub fn canonicalize_filename_into(raw: &str, out: &mut String) {
         if bytes.ends_with(b")") {
             if let Some(open) = trimmed.rfind('(') {
                 let inside = &trimmed[open + 1..trimmed.len() - 1];
-                if !inside.is_empty() && inside.len() <= 4 && inside.bytes().all(|b| b.is_ascii_digit()) {
+                if !inside.is_empty()
+                    && inside.len() <= 4
+                    && inside.bytes().all(|b| b.is_ascii_digit())
+                {
                     let new_len = trimmed[..open].trim_end().len();
                     if new_len > 0 {
                         out.truncate(new_len);
@@ -634,7 +641,6 @@ pub fn match_date_batch_packed(
 
     out
 }
-
 
 /// Zero-copy NUL-delimited batch filename date parser (single JS->WASM string transfer).
 #[wasm_bindgen]
@@ -839,7 +845,10 @@ mod tests {
         assert!(!validate_gregorian_date(1900, 2, 29, 12, 0, 0));
 
         // Pre-1970 negative timestamp in ms vs sec must both normalize cleanly
-        assert_eq!(normalize_timestamp_sec_one(-157_766_400_000.0), -157_766_400.0);
+        assert_eq!(
+            normalize_timestamp_sec_one(-157_766_400_000.0),
+            -157_766_400.0
+        );
         assert_eq!(normalize_timestamp_sec_one(-157_766_400.0), -157_766_400.0);
         assert!(normalize_timestamp_sec_one(f64::NAN).is_nan());
 
@@ -868,8 +877,14 @@ mod tests {
         assert_eq!(c3, 1);
         assert_eq!(ts3, civil_to_unix_sec(2023, 8, 12, 12, 0, 0) as f64);
 
-        assert_eq!(canonicalize_filename("IMG_20240229_143022-edited (1).jpg"), "img_20240229_143022");
-        assert_eq!(canonicalize_filename("Photo-bearbeitet.jpg.supplemental-metadata.json"), "photo");
+        assert_eq!(
+            canonicalize_filename("IMG_20240229_143022-edited (1).jpg"),
+            "img_20240229_143022"
+        );
+        assert_eq!(
+            canonicalize_filename("Photo-bearbeitet.jpg.supplemental-metadata.json"),
+            "photo"
+        );
     }
 
     #[test]
@@ -881,11 +896,7 @@ mod tests {
             "Screenshot_2022-11-03-09-15-42.png",
             "unknown_scan.jpg",
         ];
-        let fixes = [
-            "IMG_20240229_143022.jpg",
-            "DUP_PHOTO.jpg",
-            "DUP_PHOTO.jpg",
-        ];
+        let fixes = ["IMG_20240229_143022.jpg", "DUP_PHOTO.jpg", "DUP_PHOTO.jpg"];
         let fix_ts = [1_709_217_022.0, 1_600_000_000.0, 1_700_000_000.0];
         let (lb, lo) = pack(&lib);
         let (fb, fo) = pack(&fixes);

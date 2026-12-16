@@ -1,0 +1,126 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build & Package Release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+
+      - name: Check tag matches package.json and userscript version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          pkg_ver=$(node -p "require('./package.json').version")
+          js_ver=$(grep -oE '// @version[[:space:]]+[0-9]+\.[0-9]+\.[0-9]+' gptk_date_restorer.user.js | awk '{print $3}')
+          if [ "v${pkg_ver}" != "${GITHUB_REF_NAME}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match package.json version ${pkg_ver}"
+            exit 1
+          fi
+          if [ "v${js_ver}" != "${GITHUB_REF_NAME}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match userscript @version ${js_ver}"
+            exit 1
+          fi
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        with:
+          toolchain: stable
+          targets: wasm32-unknown-unknown
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: rust/date-matcher-wasm
+
+      - name: Install wasm-pack
+        run: |
+          curl -sSfL https://github.com/wasm-bindgen/wasm-pack/releases/download/v0.13.1/wasm-pack-v0.13.1-x86_64-unknown-linux-musl.tar.gz -o /tmp/wp.tar.gz \
+            && tar -xzf /tmp/wp.tar.gz -C /tmp \
+            && install -m 0755 /tmp/wasm-pack-v0.13.1-x86_64-unknown-linux-musl/wasm-pack "${HOME}/.cargo/bin/wasm-pack" \
+            && rm -rf /tmp/wp.tar.gz /tmp/wasm-pack-* \
+            || cargo install wasm-pack --locked
+          wasm-pack --version
+
+      - name: Run JS syntax check and pure-JS unit tests
+        env:
+          GPTK_DISABLE_WASM: "1"
+        run: |
+          npm run check
+          npm test
+
+      - name: Run Rust fmt, clippy, and unit tests
+        working-directory: rust/date-matcher-wasm
+        run: |
+          cargo fmt --all -- --check
+          cargo clippy --all-targets -- -D warnings
+          cargo test
+
+      - name: Build WASM bundles and run dual-mode parity tests
+        env:
+          GPTK_REQUIRE_WASM: "1"
+        run: |
+          npm run build:wasm
+          npm test
+
+      - name: Package release artifacts and SHA256SUMS.txt
+        run: |
+          VER=$(node -p "require('./package.json').version")
+          TAG="${GITHUB_REF_NAME}"
+          if [[ "$TAG" != v* ]]; then TAG="v${VER}"; fi
+          rm -rf release-dist
+          mkdir -p release-dist
+          cp gptk_date_restorer.user.js release-dist/gptk_date_restorer.user.js
+          tar --exclude='.gitignore' -czf "release-dist/gptk-date-restorer-${TAG}-wasm.tar.gz" \
+            rust/date-matcher-wasm/pkg-node \
+            rust/date-matcher-wasm/pkg-web \
+            src/date-matcher.mjs \
+            LICENSE
+          (cd release-dist && find . -maxdepth 1 -type f ! -name 'SHA256SUMS.txt' -printf '%f\n' | LC_ALL=C sort | xargs sha256sum > SHA256SUMS.txt)
+          (cd release-dist && sha256sum --check SHA256SUMS.txt)
+          cat release-dist/SHA256SUMS.txt
+
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gptk-release-dist
+          path: release-dist/*
+          if-no-files-found: error
+
+      - name: Publish or update GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-dist/* --clobber
+          else
+            gh release create "$TAG" release-dist/* \
+              --title "GPTK Date Restorer ${TAG}" \
+              --generate-notes
+          fi

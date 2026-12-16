@@ -77,6 +77,7 @@ src/date-matcher.mjs           ES module bridge over the userscript core + optio
 rust/date-matcher-wasm/        Optional Rust/WASM batch date parser, O(1) matcher & E7 normalizer
 tests/date-restorer.test.mjs   Dual-mode unit, parity, CSP, checkpoint & 429 backoff tests
 benchmarks/bench_rust_accel.mjs Reproducible 100k-item benchmark
+.github/workflows/release.yml  Tag-triggered release workflow (.user.js + WASM bundle + SHA256SUMS.txt)
 ```
 
 
