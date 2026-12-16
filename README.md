@@ -1,5 +1,11 @@
 # gptk-date-restorer
 
+<p align="center">
+  <a href="https://github.com/muhib-karim/gptk-date-restorer/stargazers"><img src="https://img.shields.io/github/stars/muhib-karim/gptk-date-restorer?style=for-the-badge&color=FBBF24&label=Stars" alt="GitHub Stars"></a>
+  <a href="https://github.com/muhib-karim/gptk-date-restorer/network/members"><img src="https://img.shields.io/github/forks/muhib-karim/gptk-date-restorer?style=for-the-badge&color=38BDF8&label=Forks" alt="GitHub Forks"></a>
+  <a href="https://buymeacoffee.com/muhib.karim"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=071222&labelColor=0B192E" alt="Buy Me a Coffee"></a>
+</p>
+
 Companion userscript and optional Rust/WASM batch date matcher for restoring exact photo and video timestamps in Google Photos via `window.gptkApi.setItemsTimestamp` using a local JSON fix file. Zero external dependencies, zero personal data, and 100% CSP / Trusted-Types compliant.
 
 ## Features
@@ -72,6 +78,17 @@ tests/date-restorer.test.mjs   Dual-mode unit, parity, CSP, checkpoint & 429 bac
 benchmarks/bench_rust_accel.mjs Reproducible 100k-item benchmark
 ```
 
+
+## Support
+
+<p align="center">
+  If <strong>gptk-date-restorer</strong> saves you time, consider supporting ongoing development:
+</p>
+<p align="center">
+  <a href="https://buymeacoffee.com/muhib.karim" target="_blank" rel="noopener noreferrer">
+    <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="48">
+  </a>
+</p>
 ## License
 
 MIT
